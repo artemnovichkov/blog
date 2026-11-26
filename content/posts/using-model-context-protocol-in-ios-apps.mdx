@@ -38,7 +38,7 @@ protocol MCPServerProtocol {
 } 
 ```
 
-Based on [Tool docs](https://modelcontextprotocol.io/docs/concepts/tools#tool-definition-structure), we'll create a `Tool` struct to represent a function that can be called by the client:
+Based on [Tool docs](https://modelcontextprotocol.io/specification/latest/server/tools), we'll create a `Tool` struct to represent a function that can be called by the client:
 
 ```swift
 struct Tool: Encodable {
@@ -130,7 +130,7 @@ Task {
 
 ## Using Anthropic API for messaging
 
-To implement a chat with Claude LLM, we'll use [Anthropic API for messaging](https://docs.anthropic.com/en/api/messages). Let's create a `AnthropicService` that will be used in our MCP client:
+To implement a chat with Claude LLM, we'll use [Anthropic API for messaging](https://platform.claude.com/docs/en/api/messages). Let's create a `AnthropicService` that will be used in our MCP client:
 
 ```swift
 import Foundation
@@ -163,7 +163,7 @@ final class AnthropicService {
 }
 ```
 
-For initializing the `AnthropicService`, we need to provide an API key and a list of tools. You can get an API key from [Anthropic Dashboard](https://console.anthropic.com/settings/keys). The `tools` array will be used to register the tools available to the assistant during the chat.
+For initializing the `AnthropicService`, we need to provide an API key and a list of tools. You can get an API key from [Anthropic Dashboard](https://platform.claude.com/settings/keys). The `tools` array will be used to register the tools available to the assistant during the chat.
 
 <Callout type="warning" emoji="⚠️">
     Anyone can extract a key from the app bundle, and it's billed to you.
@@ -493,5 +493,5 @@ The full code of the app is available on [GitHub](https://github.com/artemnovich
 
 ## References
 
-- [Tool use with Claude](https://docs.anthropic.com/en/docs/build-with-claude/tool-use/overview)
+- [Tool use with Claude](https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview)
 - [Awesome MCP Clients](https://github.com/punkpeye/awesome-mcp-clients)

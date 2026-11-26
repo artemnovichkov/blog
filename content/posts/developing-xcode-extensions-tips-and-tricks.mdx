@@ -8,7 +8,7 @@ categories:
   - macos
 ---
 
-You all see these [beautiful](https://twitter.com/mecid/status/1359468427396714504) [code](https://twitter.com/twannl/status/1359823904609603584) [screenshots](https://twitter.com/mkj_is/status/1361204092320632836) on Twitter. I often use [Carbon](https://carbon.now.sh) for my tweets, but Raycast team released ray.so that looks prettier and has options for customization via query parameters. I decided to write an Xcode Source Extension for it. Here is my journey, enjoy the reading!
+You all see these [beautiful](https://x.com/mecid/status/1359468427396714504) [code](https://x.com/twannl/status/1359823904609603584) [screenshots](https://x.com/mkj_is/status/1361204092320632836) on Twitter. I often use [Carbon](https://carbon.now.sh) for my tweets, but Raycast team released ray.so that looks prettier and has options for customization via query parameters. I decided to write an Xcode Source Extension for it. Here is my journey, enjoy the reading!
 
 ## The app is first
 
@@ -27,7 +27,7 @@ private static let defaults = UserDefaults(suiteName: Constants.suiteName)!
 var darkMode: Bool = true
 ```
 
-And there is no way to check which store is used in @AppStorage. If you know how to fix it, ping me on [Twitter](http://twitter.com/iosartem).
+And there is no way to check which store is used in @AppStorage. If you know how to fix it, ping me on [X](https://x.com/iosartem).
 
 ## Continue with extension
 
@@ -60,7 +60,7 @@ for case let range as XCSourceTextRange in buffer.selections {
 
 Except extension-specific logic like spacing and trimming, you should work with `XCSourceTextBuffer`, `XCSourceTextRange`, `XCSourceTextPosition` etc.
 
-When you run your extension, Xcode launches a special instance of Xcode. Sometimes extensions just not show up in Editor menu. Folks on StackOverflow, Apple Forums and Github issues advise to sign extensions with a real certificate, rename Xcode and of course clean/relaunch your projects. Erica Sadun wrote [a good article](https://ericasadun.com/2016/07/21/explorations-into-the-xcode-source-editor-extensions-underbelly-part-1) about debugging.
+When you run your extension, Xcode launches a special instance of Xcode. Sometimes extensions just not show up in Editor menu. Folks on StackOverflow, Apple Forums and Github issues advise to sign extensions with a real certificate, rename Xcode and of course clean/relaunch your projects.
 
 Finally, when the extension gets selected code, it opens special URL with saved options via `NSWorkspace.shared.open`.
 
@@ -76,5 +76,5 @@ To be more productive, you can associate a keyboard shortcut with the extension 
 
 To check the final project, you can open [RaySo](https://github.com/artemnovichkov/RaySo) repository and install the app. Regardless all caveats, I'm happy with the result. Now it's so easy to share my code right from Xcode! I just want to add several good articles that help me:
 
-- [Xcode Source Editor Extension Tutorial: Getting Started](https://www.vadimbulavin.com/xcode-source-editor-extension-tutorial) by [Vadim Bulavin](https://twitter.com/V8tr)
-- [Xcode​Kit and Xcode Source Editor Extensions](https://nshipster.com/xcode-source-extensions) by [Zoë Smith](https://twitter.com/zoejessica)
+- [Xcode Source Editor Extension Tutorial: Getting Started](https://www.vadimbulavin.com/xcode-source-editor-extension-tutorial) by [Vadim Bulavin](https://x.com/V8tr)
+- [Xcode​Kit and Xcode Source Editor Extensions](https://nshipster.com/xcode-source-extensions) by [Zoë Smith](https://x.com/zoejessica)

@@ -113,7 +113,7 @@ Let's unpack what each line buys us:
 1. Routes the request to the on-device model. Model inference works without a network connection and stays on device. Tools attached to the profile may still access the network, so review them separately.
 2. Uses a lower temperature to make utility answers more focused and predictable. Temperature changes token selection, not the number of tokens the model produces, so the next setting is what constrains length.
 3. Protects against unexpectedly verbose responses. If the model reaches the limit before finishing naturally, the framework stops generation without throwing an error. A hard cap can therefore produce an incomplete sentence or malformed structured output. Use it for bounded free-form answers, combine it with instructions that ask for brevity, and choose the value through evaluation rather than guesswork.
-4. Sends only the last few transcript entries to the model. The on-device context window is smaller than PCC's — you can inspect it at runtime via `SystemLanguageModel.default.contextSize` — so a long conversation may not fit. I covered context limits and token counting in [Tracking token usage in Foundation Models](https://www.artemnovichkov.com/blog/tracking-token-usage-in-foundation-models). The transform is local and lossless with respect to the session: it changes what the model sees for this request, while `session.transcript` keeps the complete conversation.
+4. Sends only the last few transcript entries to the model. The on-device context window is smaller than PCC's — you can inspect it at runtime via `SystemLanguageModel.default.contextSize` — so a long conversation may not fit. I covered context limits and token counting in [Tracking token usage in Foundation Models](https://artemnovichkov.com/blog/tracking-token-usage-in-foundation-models). The transform is local and lossless with respect to the session: it changes what the model sees for this request, while `session.transcript` keeps the complete conversation.
 
 One important simplification: transcript entries aren't the same as conversation turns. Prompts, responses, tool calls, and tool outputs are separate entries, so a blind `suffix(8)` can split a logical sequence. Our assistant has no tools, which keeps the example readable. In a tool-heavy profile, first remove completed tool interactions as complete units, then apply a rolling window.
 
@@ -212,7 +212,7 @@ let remoteModel = ChatCompletionsLanguageModel(
 
 Set `supportsGuidedGeneration` to `true` only when the selected provider and model support strict structured outputs.
 
-Both values can replace `PrivateCloudComputeLanguageModel()` without changing `AssistantProfile` or `LanguageModelSession`. I walked through the provider-specific setup in [Using Claude with Apple Foundation Models](https://www.artemnovichkov.com/blog/using-claude-with-apple-foundation-models).
+Both values can replace `PrivateCloudComputeLanguageModel()` without changing `AssistantProfile` or `LanguageModelSession`. I walked through the provider-specific setup in [Using Claude with Apple Foundation Models](https://artemnovichkov.com/blog/using-claude-with-apple-foundation-models).
 
 <Callout type="warning">
 Never ship a commercial provider's API key in an app binary. The literal keys above are development placeholders. Use a backend proxy that authenticates the app and attaches the provider credential in production.

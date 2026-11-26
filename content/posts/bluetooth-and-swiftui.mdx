@@ -9,7 +9,7 @@ categories:
   - combine
 ---
 
-Last year I bought [BEKANT](https://www.ikea.com/us/en/p/bekant-desk-sit-stand-white-s49022538/) desk. It looks minimalistic and... boring, so I wanted to add some RGB lightning. I chose a cheap no-name [RGB stripe](https://aliexpress.ru/item/32801604250.html) with a controller that works with IR and Bluetooth as well. The seller recommends using [HappyLighting](https://apps.apple.com/ru/app/id1145694075) app. It works well enough, supports default styles like pulsating and strobe effects, syncs with music and surround sound. But the interface is a bit strange:
+Last year I bought BEKANT desk. It looks minimalistic and... boring, so I wanted to add some RGB lightning. I chose a cheap no-name RGB stripe with a controller that works with IR and Bluetooth as well. The seller recommends using [HappyLighting](https://apps.apple.com/ru/app/happylighting-life-with-smart/id1145694075) app. It works well enough, supports default styles like pulsating and strobe effects, syncs with music and surround sound. But the interface is a bit strange:
 
 ![Bluetooth and SwiftUI](/images/bluetooth-and-swiftui/happy-lighting.png)
 
@@ -26,7 +26,7 @@ I'm an iOS developer who learns SwiftUI and Combine, so I decided to write my ow
 
 ## Bluetooth: Delegates -> Combine
 
-With the power of `CoreBluetooth` framework, you can check Bluetooth state, scan for peripherals, discover required services and characteristics. By default, it works via Delegate pattern and knows nothing about `Combine`. If you aren't familiar with `CoreBluetooth`, I recommend checking [this tutorial](https://www.raywenderlich.com/231-core-bluetooth-tutorial-for-ios-heart-rate-monitor) by Ray Wendenlich team. The basic algorithm for reading and writing data is:
+With the power of `CoreBluetooth` framework, you can check Bluetooth state, scan for peripherals, discover required services and characteristics. By default, it works via Delegate pattern and knows nothing about `Combine`. If you aren't familiar with `CoreBluetooth`, I recommend checking [this tutorial](https://www.kodeco.com/231-core-bluetooth-tutorial-for-ios-heart-rate-monitor) by Ray Wendenlich team. The basic algorithm for reading and writing data is:
 
 1. Find Bluetooth device a.k.a. peripheral.
 2. Discover its services. Every service is a collection of data related to peripheral features. For instance, heart rate or lightning services.
@@ -140,7 +140,7 @@ struct DevicesView: View {
 }
 ```
 
-[Ping me](http://twitter.com/iosartem) if you're good in SwiftUI dependency injection topic, I really appreciate feedback for this logic.
+[Ping me](https://x.com/iosartem) if you're good in SwiftUI dependency injection topic, I really appreciate feedback for this logic.
 
 Debugging the app, I found that `onAppear` called twice for some views. People on forums confirm it and fill radars. In the app, I just added a silly check with a state flag:
 
@@ -184,6 +184,6 @@ The final project is [available on Github](https://github.com/artemnovichkov/Col
 
 ## Related resources
 
-- [Transferring Data Between Bluetooth Low Energy Devices](https://developer.apple.com/documentation/corebluetooth/transferring_data_between_bluetooth_low_energy_devices) by Apple
-- [SwiftUI Property Wrappers](https://swiftuipropertywrappers.com) by [Donny Wals](https://twitter.com/donnywals)
-- [SwiftUI Color Picker](https://youtu.be/Kp9sHwp4wN8) by [Sean Allen](https://twitter.com/seanallen_dev)
+- [Transferring Data Between Bluetooth Low Energy Devices](https://developer.apple.com/documentation/corebluetooth/transferring-data-between-bluetooth-low-energy-devices) by Apple
+- [SwiftUI Property Wrappers](https://swiftuipropertywrappers.com) by [Donny Wals](https://x.com/donnywals)
+- [SwiftUI Color Picker](https://youtu.be/Kp9sHwp4wN8) by [Sean Allen](https://x.com/seanallen_dev)
