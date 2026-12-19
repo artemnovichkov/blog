@@ -3,7 +3,7 @@ title: Creating MCP Servers in Swift
 description: Learn how to create a Model Context Protocol server in Swift
 cover: /images/creating-mcp-servers-in-swift/cover.png
 date: '2025-04-17'
-updated: '2026-10-30'
+updated: '2026-12-19'
 categories:
   - mcp
   - ai
@@ -25,10 +25,19 @@ cd swift-version-mcp
 swift package init --type executable
 ```
 
-Next, add the official Swift SDK for Model Context Protocol servers and clients. Update the `Package.swift` file to include the SDK as a dependency:
+Next, add the official Swift SDK for Model Context Protocol servers and clients.
+
+<Callout type="info" emoji="ℹ️">
+    The SDK is officially [maintained in collaboration with Apple](https://www.swift.org/blog/swift-sdk-for-mcp-reaches-1.0/).
+    It's also a
+    [Tier 1 SDK](https://blog.modelcontextprotocol.io/posts/swift-sdk-tier-1/),
+    the highest support level MCP gives to its SDKs.
+</Callout>
+
+Update the `Package.swift` file to include the SDK as a dependency:
 
 ```swift showLineNumbers title="Package.swift"
-// swift-tools-version:6.1
+// swift-tools-version:6.2
 // The swift-tools-version declares the minimum version of Swift required to build this package.
 
 import PackageDescription
@@ -36,13 +45,13 @@ import PackageDescription
 let package = Package(
     name: "swift-version-mcp",
     platforms: [
-        .macOS(.v13),
+        .macOS(.v15),
     ],
     products: [
         .executable(name: "swift-version-mcp", targets: ["SwiftVersionMCP"]),
     ],
     dependencies: [
-        .package(url: "https://github.com/modelcontextprotocol/swift-sdk", from: "0.12.1"),
+        .package(url: "https://github.com/modelcontextprotocol/swift-sdk", from: "1.0.0"),
     ],
     targets: [
         .executableTarget(name: "SwiftVersionMCP", dependencies: [
@@ -52,57 +61,43 @@ let package = Package(
 )
 ```
 
+The SDK needs Swift 6.2.3 (Xcode 26.2) or later and macOS 15 or later.
+
 Open `main.swift` and add the following code:
 
 ```swift showLineNumbers title="main.swift"
 import MCP
 import Foundation
 
-let server = Server(
-    name: "Swift Version Server",
-    version: "1.0.0",
-    capabilities: .init(tools: .init(listChanged: false))
-)
-
-let transport = StdioTransport()
-try await server.start(transport: transport)
+let server = Server(name: "Swift Version Server", version: "1.0.0")
 ```
 
-Here we are creating a server with a name and version. The `capabilities` parameter is used to define the capabilities of the server. In this case, we are only defining the tools capability. To start the server, we are using the `StdioTransport` class, which is a transport layer for the server. It allows the server to communicate with the client via standard input and output.
+Here we are creating a server with a name and version. There is no need to list its capabilities: the SDK derives them from what you register.
 
 Next, we need to implement the tools. The server will have one tool that returns the current Swift version:
 
-```swift showLineNumbers{13} title="main.swift"
+```swift showLineNumbers{6} title="main.swift"
 let tool = Tool(name: "swift_version",
                 description: "Returns the current Swift version",
-                inputSchema: .object([
-                    "type": .string("object"),
-                    "additionalProperties": .bool(false)
-                ]))
-
-await server.withMethodHandler(ListTools.self) { params in
-    ListTools.Result(tools: [tool])
-}
+                inputSchema: [
+                    "type": "object",
+                    "additionalProperties": false
+                ])
 ```
 
-`inputSchema` is not optional. The specification requires a valid JSON Schema
-object, and since SDK 0.10.0 the parameter has no default value, so the code
-doesn't compile without it. Our tool takes no parameters, so the schema is an
-object that accepts nothing else.
+`inputSchema` is a JSON Schema object that describes the tool's parameters. If you
+omit it, the SDK sends `["type": "object"]`. Our tool takes no parameters, so the
+schema is an object that accepts nothing else.
 
 Tool names are case-sensitive and should contain only letters, digits, `_`, `-`,
 and `.` — no spaces or other special characters. Both `swift_version` and
 `swiftVersion` are valid; the snake case here is a habit from other servers.
 
-To make the server respond to the tool, we need to implement the `withMethodHandler(CallTool.self)` function. It will be called when the client requests the tool. The method should return a `Result` object with the result of the tool:
+To make the server respond to the tool, pass it to the `addTool` method with a handler. The handler will be called when the client requests the tool, and it returns the result of the tool:
 
-```swift showLineNumbers{24} title="main.swift"
-await server.withMethodHandler(CallTool.self) { params in
-    guard params.name == tool.name else {
-        throw MCPError.invalidParams("Wrong tool name: \(params.name)")
-    }
-    let version = swiftVersion() ?? "No version"
-    return CallTool.Result(content: [.text(text: version, annotations: nil, _meta: nil)])
+```swift showLineNumbers{13} title="main.swift"
+await server.addTool(tool) { _, _ in
+    .text(swiftVersion() ?? "No version")
 }
 
 func swiftVersion() -> String? {
@@ -125,15 +120,18 @@ func swiftVersion() -> String? {
 }
 ```
 
-Because the server may contain several tools, we check the tool name here. The
-shorter `.text("...")` helper still works, but it's deprecated since 0.12.0 and
-warns on build.
+The handler receives the arguments and a context, and we need neither here. The
+server may contain several tools, so call `addTool` for each of them. The SDK
+lists them for the client and returns an error for an unknown tool name.
 
-In the end of the file, add a call to `waitUntilCompleted()` to keep the server running:
+In the end of the file, start the server and keep it running:
 
-```swift showLineNumbers{51} title="main.swift"
-await server.waitUntilCompleted()
+```swift showLineNumbers{36} title="main.swift"
+try await server.start(transport: StdioTransport())
+try await server.waitUntilFinished()
 ```
+
+`StdioTransport` is a transport layer for the server. It allows the server to communicate with the client via standard input and output. `waitUntilFinished()` returns when the client closes the connection.
 
 Build the package with the following command to generate the executable:
 
@@ -141,14 +139,13 @@ Build the package with the following command to generate the executable:
 swift build
 ```
 
-Interfaces in the SDK look a bit strange, because it was highly inspired by TypeScript implementation. It uses the same naming conventions and patterns. Sometimes you need to use dictionaries without strong types, but it is not a big deal. But hopefully it supports structured concurrency, so you can use async/await syntax.
+The SDK is built on structured concurrency, so you can use async/await syntax. Tool arguments can decode into your own `Decodable` type. The input schema is a dictionary without strong types, but on macOS 26 and later you can generate it from a `Generable` type from Foundation Models.
 
-Since this post was written, the SDK covers the
-[2025-11-25](https://modelcontextprotocol.io/specification/2025-11-25)
-specification, ships `StatelessHTTPServerTransport` and
-`StatefulHTTPServerTransport` for servers that aren't local subprocesses,
-supports OAuth authentication, and adds tool titles, icons, `outputSchema` and
-structured content. Stdio is still the simplest way to start, though.
+The SDK supports the
+[2026-07-28](https://modelcontextprotocol.io/specification/2026-07-28)
+specification and works with clients on earlier versions of it. It also ships
+`StatelessHTTPServerTransport` and `StatefulHTTPServerTransport` for servers that
+aren't local subprocesses. Stdio is still the simplest way to start, though.
 
 Now, we are ready to test the server. Agent mode in Visual Studio Code works
 with any MCP server, so let's configure it.
@@ -258,6 +255,7 @@ The final code is available on [Github](https://github.com/artemnovichkov/swift-
 
 - [Model Context Protocol. Introduction](https://modelcontextprotocol.io/docs/getting-started/intro)
 - [MCP Swift SDK](https://github.com/modelcontextprotocol/swift-sdk)
+- [The Official Swift SDK for MCP Reaches 1.0](https://www.swift.org/blog/swift-sdk-for-mcp-reaches-1.0/) by Swift.org
 - [Agent mode: available to all users and supports MCP](https://code.visualstudio.com/blogs/2025/04/07/agentMode) by VS Code Team
 - [Model Context Protocol](https://cursor.com/docs/mcp) by Cursor Team
 - [Awesome MCP Servers](https://mcpservers.org)

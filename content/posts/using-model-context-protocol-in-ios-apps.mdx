@@ -3,7 +3,7 @@ title: Using Model Context Protocol in iOS apps
 description: Learn how to implement MCP client with SwiftUI and Anthropic API
 cover: /images/using-model-context-protocol-in-ios-apps/cover.png
 date: '2025-05-11'
-updated: '2026-10-30'
+updated: '2026-12-19'
 categories:
   - mcp
   - ai
@@ -20,9 +20,12 @@ There are plenty of MCP clients out there, but most of them are desktop apps. As
     The app below speaks Anthropic's tool use format, and the "server" is a
     local Swift type, not a process on the other end of a transport. For a real
     client, the official
-    [Swift SDK](https://github.com/modelcontextprotocol/swift-sdk) supports
-    iOS 16+ and ships `HTTPClientTransport` for remote servers. The Messages API
-    can also call remote MCP servers on its own via the MCP connector.
+    [Swift SDK](https://github.com/modelcontextprotocol/swift-sdk), now
+    maintained in collaboration with Apple, supports iOS 18+ and ships
+    `HTTPClientTransport` for remote servers. On iOS 26+, its
+    `listLanguageModelTools(approval:)` method also passes a server's tools to a
+    Foundation Models session. The Messages API can also call remote MCP servers
+    on its own via the MCP connector.
 </Callout>
 
 ## Implementing MCP Server for HealthKit
